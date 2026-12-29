@@ -1,67 +1,61 @@
-# Property-Project
+# Prediksi Harga Rumah
 
-**Catatan etika scraping:** proyek ini murni untuk tujuan edukasi/portofolio pribadi, 
-bukan untuk redistribusi data atau tujuan komersial. Scraping dilakukan dengan 
-menghormati `robots.txt` dan menerapkan rate limiting.
+Proyek end-to-end untuk mengestimasi harga rumah dijual, dari scraping data iklan 99.co sampai aplikasi web.
 
-## Deskripsi
+**Demo:** https://property-analysis-23.streamlit.app/
 
-Proyek end-to-end data science yang membangun dataset properti dari nol lewat web scraping, 
-lalu menerapkan pendekatan **descriptive → predictive → prescriptive analytics** untuk 
-menghasilkan rekomendasi keputusan pembelian properti, bukan sekadar prediksi harga.
+## Fitur aplikasi
+- Estimasi harga dari lokasi, luas, jumlah kamar, dan fasilitas
+- Kisaran harga bawah dan atas
 
-## Ringkasan
+## Data
+Iklan publik rumah dijual dari [99.co](https://www.99.co/). Harga yang dipakai adalah harga iklan, bukan harga transaksi. Data mentah tidak disertakan di repo.
 
-Alih-alih menggunakan dataset siap pakai, proyek ini membangun data sendiri dari listing 
-properti publik di Rumah123, mencakup kota Bandung, Cimahi, Semarang, dan Surabaya. Tujuannya 
-mendemonstrasikan keseluruhan pipeline data science: mulai dari pengumpulan data mentah 
-yang tidak terstruktur, hingga model yang bisa memberi rekomendasi actionable.
+## Alur
+1. Scraping
+2. Cleaning dan deduplikasi
+3. Fitur dari teks iklan (listrik, lantai, SHM, dan lainnya)
+4. Perbandingan model dan tuning
+5. Deploy dengan Streamlit
 
-**Alur analisis:**
-1. **Descriptive** — memahami pola harga & karakteristik pasar properti
-2. **Predictive** — membangun model estimasi harga berdasarkan spesifikasi properti
-3. **Prescriptive** — memberi rekomendasi (mis. deteksi listing under/overpriced, 
-   rekomendasi properti sesuai budget & kriteria)
+## Hasil
+Model: HistGradientBoosting (target dalam skala log).
 
-## Sumber Data
-
-Data diambil dari listing publik [99.co](https://www.99.co/) melalui sitemap resmi 
-mereka, mengikuti aturan `robots.txt` situs (hanya mengakses halaman yang diizinkan, 
-menghindari parameter query yang di-*disallow*, dan menerapkan jeda antar request).
-
-## File Structure:
-
-Property-Project
-|- scrapper
-   |- scrapper.py
-|- data
-   |- raw
-      |- versioning raw data
-   |- processed
-      |- clean data
-|- notebook
-   |- cleaning
-   |- descriptive
-   |- predictive
-   |- prescriptive
-
-| Atribut | Keterangan |
+| Metrik (data uji) | Nilai |
 |---|---|
-| Sumber | Rumah123.com (sitemap XML resmi) |
-| Kota (keywords) | Bandung, Cimahi, Semarang, Surabaya |
+| Median persentase error | 22,1% |
+| R² | 0,73 |
+| MAE | Rp1,93 miliar |
+| Cakupan kisaran harga (target 80%) | 75% |
 
-## Tech Stack (Library)
+Temuan utama:
+- Luas bangunan dan luas tanah paling menentukan harga, disusul lokasi.
+- Rumah ≤1 miliar cenderung diprediksi terlalu mahal, rumah >10 miliar terlalu murah.
 
+## Struktur
+```
+├── app.py                  # aplikasi Streamlit
+├── src/                    # preprocessing dan training
+├── notebook/               # cleaning dan eksperimen
+├── scrapper/               # script scraping
+├── models/model.pkl
+└── requirements.txt
+```
 
+## Menjalankan
+```bash
+git clone https://github.com/williamuntung/property-analysis
+cd property-analysis
+pip install -r requirements.txt
+streamlit run app.py
+```
+Disarankan Python 3.11 atau 3.12.
 
-## Hasil Utama
+Untuk melatih ulang, siapkan `data/processed/data_clean.csv`, lalu jalankan `python src/train.py`.
 
+## Keterbatasan dan rencana
+- Banyak data kecamatan kosong.
+- Rencana: melengkapi data lokasi, deteksi listing under/overpriced, dan rekomendasi sesuai budget.
 
-
-## Batasan & Pengembangan Lanjutan
-
-
-
-## Lisensi
-
-
+## Catatan
+Proyek untuk edukasi dan portofolio, bukan untuk tujuan komersial atau redistribusi data.
