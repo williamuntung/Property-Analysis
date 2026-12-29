@@ -191,7 +191,7 @@ def main():
 
     urls_tersisa_all = all_urls_unique
 
-    output_file = "C:/Project/Deep_Learning_Project/Project-Property/data/raw/properti_raw_v1.json"
+    output_file = "C:/Project/Deep_Learning_Project/Project-Property/data/raw/properti_raw_v2.json"
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
     hasil = []
